@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marriage Jewellery Order Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Lato:wght@300;400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#b8860b; --gold-light:#d4a017; --gold-mid:#c9940f; --gold-dark:#8a6508;
+  --gold-pale:#f5e6b8; --bg:#faf7f0; --bg2:#f2ede0; --surface:#ffffff;
+  --surface2:#fdf9f1; --border:#e0d4b0; --border-dark:#c9b87a;
+  --text:#1e1a10; --text-muted:#6b5f3a; --text-light:#9e9070;
+  --diamond-txt:#1a5f8a; --green-txt:#2a6e2a; --pink-txt:#8a2060;
+  --red:#c0392b; --shadow:rgba(180,150,60,0.15); --black:#111111;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,#fffdf5 0%,#fdf8e8 50%,#fffdf5 100%);
+  border-bottom:3px solid var(--gold-light);padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:100;
+  box-shadow:0 3px 20px var(--shadow);
+}
+.header-left{display:flex;flex-direction:column;gap:2px;}
+.header-title{
+  font-family:'Cinzel',serif;font-size:1.45rem;font-weight:700;letter-spacing:2px;
+  background:linear-gradient(135deg,#8a6508,#d4a017,#8a6508);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header-sub{font-size:0.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);}
+.header-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.header-actions{display:flex;gap:10px;}
+
+/* Clock */
+.clock-widget{
+  display:flex;align-items:center;gap:14px;background:var(--surface2);
+  border:1.5px solid var(--border-dark);border-radius:14px;padding:8px 16px;
+  box-shadow:inset 0 1px 4px rgba(180,150,60,0.08);
+}
+.analogue-clock{width:72px;height:72px;flex-shrink:0;}
+.analogue-clock canvas{display:block;}
+.digital-block{display:flex;flex-direction:column;gap:3px;}
+.digital-time{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;color:var(--gold);letter-spacing:2px;line-height:1;}
+.digital-sec{font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--gold-dark);letter-spacing:1px;}
+.digital-date{font-size:0.7rem;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;}
+.digital-day{font-family:'Cinzel',serif;font-size:0.66rem;color:var(--gold-dark);letter-spacing:2px;}
+
+/* By Ajmal */
+@keyframes ajmal-glitter{
+  0%  {background-position:0% 50%;  filter:drop-shadow(0 0 8px rgba(212,160,23,0.7)) brightness(1.1);}
+  25% {filter:drop-shadow(0 0 18px rgba(255,230,80,1)) brightness(1.55);}
+  50% {background-position:100% 50%;filter:drop-shadow(0 0 8px rgba(212,160,23,0.7)) brightness(1.1);}
+  75% {filter:drop-shadow(0 0 22px rgba(255,245,120,1)) brightness(1.7);}
+  100%{background-position:0% 50%;  filter:drop-shadow(0 0 8px rgba(212,160,23,0.7)) brightness(1.1);}
+}
+@keyframes ajmal-spin{
+  0%  {transform:rotate(0deg) scale(1);}
+  45% {transform:rotate(360deg) scale(1.1);}
+  55% {transform:rotate(360deg) scale(1.1);}
+  100%{transform:rotate(720deg) scale(1);}
+}
+.by-ajmal-wrap{display:inline-flex;align-items:center;padding:6px 14px 12px 8px;overflow:visible;}
+.by-ajmal{
+  font-family:'Great Vibes',cursive;font-size:2.7rem;line-height:1.3;white-space:nowrap;
+  background:linear-gradient(270deg,#7a5000,#f8dc6a,#c8972a,#fff4b0,#d4a017,#f8dc6a,#7a5000);
+  background-size:400% 400%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:ajmal-glitter 2s ease-in-out infinite,ajmal-spin 4s ease-in-out infinite;
+  display:inline-block;cursor:default;transform-origin:center center;
+}
+
+/* Stats */
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 28px;background:var(--bg2);border-bottom:1px solid var(--border);}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;min-width:96px;text-align:center;box-shadow:0 2px 8px var(--shadow);}
+.stat-card .val{font-family:'Cinzel',serif;font-size:1.4rem;color:var(--gold);}
+.stat-card .lbl{font-size:0.66rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;}
+.total-orders-badge{display:flex;align-items:center;gap:12px;background:var(--black);border-radius:12px;padding:9px 22px;box-shadow:0 4px 16px rgba(0,0,0,0.28);margin-left:auto;}
+.total-orders-badge .tob-num{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;color:#fff;line-height:1;}
+.total-orders-badge .tob-label{font-family:'Cinzel',serif;font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#aaa;}
+
+/* Controls */
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 28px;background:var(--surface);border-bottom:1px solid var(--border);}
+
+/* ★ Metallic gold Add Order button ★ */
+.btn-add{
+  background:linear-gradient(135deg,#7a5200 0%,#c9940f 20%,#f5d060 45%,#e8c040 55%,#c9940f 75%,#7a5200 100%);
+  color:#111111;border:2px solid #8a6508;cursor:pointer;padding:9px 22px;border-radius:7px;
+  font-family:'Cinzel',serif;font-size:0.82rem;font-weight:900;letter-spacing:1.5px;
+  transition:all 0.2s;white-space:nowrap;
+  box-shadow:0 3px 14px rgba(180,140,20,0.45),inset 0 1px 2px rgba(255,240,120,0.6);
+}
+.btn-add:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn{background:linear-gradient(135deg,var(--gold-dark),var(--gold-light));color:#fff;border:none;cursor:pointer;padding:8px 20px;border-radius:7px;font-family:'Cinzel',serif;font-size:0.79rem;font-weight:700;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;box-shadow:0 2px 8px rgba(180,140,20,0.3);}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn.secondary{background:var(--surface);color:var(--gold-dark);border:1.5px solid var(--gold-dark);box-shadow:none;}
+.btn.secondary:hover{background:var(--gold-pale);}
+input[type="text"]{background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:8px 14px;border-radius:7px;font-family:'Lato',sans-serif;font-size:0.9rem;outline:none;min-width:220px;}
+input[type="text"]:focus{border-color:var(--gold-light);box-shadow:0 0 0 3px rgba(212,160,23,0.15);}
+
+/* Table */
+.table-wrap{overflow-x:auto;padding:20px 28px 40px;}
+table{border-collapse:collapse;min-width:100%;font-size:0.82rem;}
+.cat-header th{font-family:'Cinzel',serif;font-size:0.73rem;letter-spacing:2px;padding:9px 6px;text-align:center;border:1.5px solid #111;font-weight:700;}
+.cat-gold916{background:linear-gradient(135deg,#fdf3d0,#f5e5a0);color:var(--gold-dark);}
+.cat-diamond {background:linear-gradient(135deg,#ddeefa,#c8e6f5);color:var(--diamond-txt);}
+.cat-18k     {background:linear-gradient(135deg,#ddf0dd,#c5e5c5);color:var(--green-txt);}
+.cat-precious{background:linear-gradient(135deg,#fce0ef,#f8cce0);color:var(--pink-txt);}
+.cat-meta    {background:var(--bg2);color:var(--text-muted);}
+.sub-header th{padding:6px 5px;text-align:center;font-size:0.7rem;font-weight:700;letter-spacing:1px;color:var(--text-muted);background:#f8f4e8;border:1.5px solid #111;white-space:nowrap;}
+tbody tr{transition:background 0.12s;}
+tbody tr:hover{background:#fdf5d8;}
+tbody tr.even{background:#fdfaf2;}
+td{padding:5px;border:1.5px solid #111;text-align:center;vertical-align:middle;}
+td.name-cell{text-align:left;padding:5px 10px;font-weight:700;color:#111;background:#fffff8;min-width:160px;white-space:pre-wrap;}
+td.num-cell{min-width:34px;cursor:pointer;font-weight:800;color:#111;background:#fefefe;}
+td.num-cell.zero{color:#d0ccc0;background:transparent;}
+td.mc-cell{min-width:44px;cursor:pointer;font-weight:800;color:var(--diamond-txt);background:#f0f8ff;}
+td.mc-cell.zero{color:#d0ccc0;background:transparent;}
+td.total-cell{font-family:'Cinzel',serif;font-size:0.9rem;color:var(--gold-dark);min-width:50px;font-weight:700;background:var(--gold-pale);}
+td.due-cell{color:var(--diamond-txt);font-size:0.78rem;min-width:80px;font-weight:600;}
+td.salesman-cell{color:var(--green-txt);font-size:0.75rem;min-width:90px;font-weight:600;}
+td.num-cell input,td.mc-cell input{width:44px;text-align:center;background:#fff;border:1.5px solid var(--gold-light);color:#111;padding:2px 4px;border-radius:4px;font-size:0.82rem;font-weight:700;}
+td.due-cell input,td.salesman-cell input,td.name-cell input{background:#fff;border:1.5px solid var(--gold-light);color:var(--text);padding:2px 6px;border-radius:4px;font-size:0.82rem;width:100%;}
+
+/* SOLD button */
+.btn-sold{background:linear-gradient(135deg,#1a6e1a,#2ecc2e);color:#fff;border:none;cursor:pointer;padding:4px 10px;border-radius:5px;font-family:'Cinzel',serif;font-size:0.72rem;font-weight:700;letter-spacing:1px;transition:all 0.18s;white-space:nowrap;box-shadow:0 2px 8px rgba(30,150,30,0.3);display:block;margin:3px auto 0;}
+.btn-sold:hover{filter:brightness(1.15);transform:translateY(-1px);}
+
+/* Notification popup */
+@keyframes notif-slide-in{from{transform:translateX(120%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes notif-slide-out{from{transform:translateX(0);opacity:1;}to{transform:translateX(120%);opacity:0;}}
+.notif-popup{position:fixed;top:90px;right:18px;width:340px;z-index:500;display:flex;flex-direction:column;gap:12px;pointer-events:none;}
+.notif-card{background:#fff;border-left:5px solid #e74c3c;border-radius:12px;box-shadow:0 8px 32px rgba(200,50,50,0.25),0 2px 8px rgba(0,0,0,0.12);overflow:hidden;pointer-events:all;animation:notif-slide-in 0.45s cubic-bezier(0.22,1,0.36,1) forwards;}
+.notif-card.closing{animation:notif-slide-out 0.35s ease-in forwards;}
+.notif-card-header{background:#111;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.notif-card-left{display:flex;align-items:center;gap:8px;}
+@keyframes siren-blink{0%,49%{background:#ff2020;box-shadow:0 0 14px 4px rgba(255,32,32,0.9);}50%,100%{background:#600;box-shadow:0 0 3px 1px rgba(255,32,32,0.2);}}
+.siren-dot{width:18px;height:18px;border-radius:50%;animation:siren-blink 0.55s steps(1) infinite;flex-shrink:0;}
+.notif-card-title{font-family:'Cinzel',serif;font-size:0.68rem;font-weight:700;letter-spacing:2px;color:#ff7070;text-transform:uppercase;}
+.notif-close-btn{background:none;border:none;cursor:pointer;color:#888;font-size:1.1rem;line-height:1;padding:0 2px;transition:color 0.15s;}
+.notif-close-btn:hover{color:#fff;}
+.notif-card-body{padding:12px 14px 14px;}
+@keyframes notif-pulse-bg{0%,100%{background:#fff;}50%{background:#fff0f0;}}
+.notif-card-body{animation:notif-pulse-bg 2s ease-in-out infinite;}
+.notif-salesman{font-family:'Cinzel',serif;font-size:0.84rem;font-weight:700;color:#c0392b;letter-spacing:1px;margin-bottom:7px;}
+.notif-msg{font-size:0.92rem;color:#1e0000;line-height:1.6;font-weight:600;}
+.notif-due-date{font-size:0.7rem;color:#a05050;margin-top:6px;}
+
+/* Summary */
+.ornament{text-align:center;color:var(--gold-light);font-size:1.3rem;letter-spacing:8px;padding:10px;opacity:0.7;}
+.summary-section{padding:0 28px 50px;}
+.summary-section h2{font-family:'Cinzel',serif;color:var(--gold-dark);font-size:1rem;letter-spacing:3px;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:8px;}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.summary-cat{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);}
+.summary-cat-title{font-family:'Cinzel',serif;font-size:0.74rem;letter-spacing:2px;padding:9px 14px;font-weight:700;}
+.summary-cat-title.cat-gold916{background:linear-gradient(135deg,#fdf3d0,#f5e5a0);color:var(--gold-dark);}
+.summary-cat-title.cat-diamond {background:linear-gradient(135deg,#ddeefa,#c8e6f5);color:var(--diamond-txt);}
+.summary-cat-title.cat-18k     {background:linear-gradient(135deg,#ddf0dd,#c5e5c5);color:var(--green-txt);}
+.summary-cat-title.cat-precious{background:linear-gradient(135deg,#fce0ef,#f8cce0);color:var(--pink-txt);}
+.summary-cat-rows{padding:6px 0;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-size:0.81rem;border-bottom:1px solid var(--bg2);}
+.summary-row:last-child{border-bottom:none;}
+.summary-item{color:var(--text-muted);}
+.summary-count{font-weight:800;font-size:0.95rem;color:var(--text);}
+
+/* ★ MODAL — LIGHT THEME ★ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,26,16,0.5);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.modal-overlay.active{display:flex;}
+.modal{
+  background:#ffffff;
+  border:2px solid var(--border-dark);
+  border-radius:14px;padding:28px;min-width:340px;max-width:520px;width:90%;
+  max-height:90vh;overflow-y:auto;
+  box-shadow:0 10px 50px rgba(180,140,20,0.2);
+}
+.modal h3{font-family:'Cinzel',serif;color:var(--gold-dark);margin-bottom:18px;font-size:1.1rem;letter-spacing:1px;border-bottom:2px solid var(--border);padding-bottom:12px;}
+.modal .cat-section{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:2px;font-weight:700;padding:5px 10px;border-radius:5px;margin:14px 0 6px;text-transform:uppercase;}
+.modal .cat-section.gold {background:#fdf3d0;color:var(--gold-dark);border-left:3px solid var(--gold);}
+.modal .cat-section.diam {background:#ddeefa;color:var(--diamond-txt);border-left:3px solid var(--diamond-txt);}
+.modal .cat-section.k18  {background:#ddf0dd;color:var(--green-txt);border-left:3px solid var(--green-txt);}
+.modal .cat-section.prec {background:#fce0ef;color:var(--pink-txt);border-left:3px solid var(--pink-txt);}
+.modal .cat-section.dtls {background:#f2ede0;color:var(--text-muted);border-left:3px solid var(--border-dark);}
+.modal label{display:block;color:var(--text-muted);font-size:0.77rem;letter-spacing:1px;margin-top:10px;margin-bottom:3px;}
+.modal input[type="text"],.modal input[type="date"]{
+  width:100%;background:var(--surface2);border:1.5px solid var(--border);
+  color:var(--text);padding:8px 12px;border-radius:7px;font-size:0.9rem;outline:none;transition:border-color 0.2s;
+}
+.modal input:focus{border-color:var(--gold-light);box-shadow:0 0 0 3px rgba(212,160,23,0.12);}
+.modal input::placeholder{color:#bbb;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;border-top:1px solid var(--border);padding-top:16px;}
+.modal-actions .btn-save{background:linear-gradient(135deg,var(--gold-dark),var(--gold-light));color:#fff;border:none;cursor:pointer;padding:10px 26px;border-radius:7px;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;transition:all 0.2s;box-shadow:0 3px 10px rgba(180,140,20,0.3);}
+.modal-actions .btn-save:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.modal-actions .btn-cancel{background:var(--surface);color:var(--text-muted);border:1.5px solid var(--border-dark);cursor:pointer;padding:10px 20px;border-radius:7px;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;letter-spacing:1px;transition:all 0.2s;}
+.modal-actions .btn-cancel:hover{background:var(--bg2);}
+.mc-hint{font-size:0.68rem;color:var(--diamond-txt);margin-top:2px;font-style:italic;}
+
+/* Confirmation sheets */
+.confirm-sheet{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.5);align-items:flex-end;justify-content:center;}
+.confirm-inner{border-radius:18px 18px 0 0;padding:28px 24px;width:100%;max-width:480px;box-shadow:0 -8px 40px rgba(0,0,0,0.4);}
+
+@media(max-width:700px){
+  .header{padding:10px 14px;}
+  .header-title{font-size:1.05rem;}
+  .by-ajmal{font-size:1.8rem;}
+  .stats-bar,.controls,.table-wrap,.summary-section{padding-left:14px;padding-right:14px;}
+  .digital-time{font-size:1rem;}
+  .analogue-clock{width:58px;height:58px;}
+  .total-orders-badge{margin-left:0;}
+  .notif-popup{width:calc(100vw - 36px);right:18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-title">✦ MARRIAGE JEWELLERY TRACKER ✦</div>
+    <div class="header-sub">Order Management System</div>
+  </div>
+  <div class="header-right">
+    <div class="clock-widget">
+      <div class="analogue-clock"><canvas id="analogClock" width="72" height="72"></canvas></div>
+      <div class="digital-block">
+        <div style="display:flex;align-items:baseline;gap:2px;">
+          <span class="digital-time" id="digitalTime">00:00</span>
+          <span class="digital-sec" id="digitalSec">:00</span>
+        </div>
+        <div class="digital-date" id="digitalDate">01 Jan 2026</div>
+        <div class="digital-day" id="digitalDay">SATURDAY</div>
+      </div>
+    </div>
+    <div class="by-ajmal-wrap"><div class="by-ajmal">By Ajmal</div></div>
+    <div class="header-actions">
+      <button class="btn-add" onclick="openAddModal()">＋ ADD ORDER</button>
+      <button class="btn secondary" onclick="printPage()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="🔍  Search by name or salesman..." oninput="renderTable()">
+  <button class="btn secondary" onclick="clearSearch()">Clear</button>
+  <span style="color:var(--text-muted);font-size:0.8rem;margin-left:auto;" id="rowCount"></span>
+</div>
+
+<!-- TABLE — keyboard-scrollable via tabindex -->
+<div class="table-wrap" id="tableWrap" tabindex="0">
+  <table id="mainTable">
+    <thead>
+      <tr class="cat-header">
+        <th class="cat-meta" rowspan="2" style="min-width:170px">DETAILS</th>
+        <th class="cat-gold916" colspan="11">GOLD 916</th>
+        <th class="cat-diamond"  colspan="9">DIAMOND</th>
+        <th class="cat-18k"      colspan="8">18K</th>
+        <th class="cat-precious" colspan="6">PRECIOUS</th>
+        <th class="cat-meta" rowspan="2" style="min-width:82px">DUE DATE</th>
+        <th class="cat-meta" rowspan="2" style="min-width:48px">TOTAL</th>
+        <th class="cat-meta" rowspan="2" style="min-width:92px">SALESMAN</th>
+        <th class="cat-meta" rowspan="2" style="min-width:80px">ACTION</th>
+      </tr>
+      <tr class="sub-header">
+        <th>N</th><th>B</th><th>P</th><th>HC</th><th>R</th><th>C</th><th>L</th><th>D</th><th>K</th><th>NP</th>
+        <th style="color:#1a5f8a;background:#e8f4ff;">MC(GM)</th>
+        <th>N</th><th>B</th><th>HC</th><th>P</th><th>D</th><th>L</th><th>R</th><th>K</th><th>NP</th>
+        <th>B</th><th>C</th><th>D</th><th>HC</th><th>L</th><th>N</th><th>P</th><th>R</th>
+        <th>B</th><th>N</th><th>HC</th><th>L</th><th>D</th><th>R</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<div class="ornament">— ◆ —</div>
+<div class="summary-section">
+  <h2>SUMMARY BY ITEM TYPE</h2>
+  <div class="summary-grid" id="summaryGrid"></div>
+</div>
+
+<!-- NOTIFICATION POPUP -->
+<div class="notif-popup" id="notifPopup"></div>
+
+<!-- ★ MODAL — LIGHT THEME ★ -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modalBox">
+    <h3 id="modalTitle">＋ ADD NEW ORDER</h3>
+    <label>Details (Name &amp; Place)</label>
+    <input type="text" id="mDetails" placeholder="e.g. AHMED ALI  CALICUT">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;">
+      <div>
+        <div class="cat-section gold">Gold 916</div>
+        <label>N – Neckles</label><input type="text" id="g_n" placeholder="0">
+        <label>B – Bangle</label><input type="text" id="g_b" placeholder="0">
+        <label>P – Padasaram</label><input type="text" id="g_p" placeholder="0">
+        <label>HC – Handchain</label><input type="text" id="g_hc" placeholder="0">
+        <label>R – Ring</label><input type="text" id="g_r" placeholder="0">
+        <label>C – Chain</label><input type="text" id="g_c" placeholder="0">
+        <label>L – Locket</label><input type="text" id="g_l" placeholder="0">
+        <label>D – Drops</label><input type="text" id="g_d" placeholder="0">
+        <label>K – Kaikanji</label><input type="text" id="g_k" placeholder="0">
+        <label>NP – Nosepin</label><input type="text" id="g_np" placeholder="0">
+        <label>MC – Machine Chain (grams)</label>
+        <input type="text" id="g_mc" placeholder="e.g. 2.5">
+        <div class="mc-hint">💡 Decimal ok — counted as 1 item if &gt; 0</div>
+        <div class="cat-section k18">18K</div>
+        <label>B</label><input type="text" id="k_b" placeholder="0">
+        <label>C</label><input type="text" id="k_c" placeholder="0">
+        <label>D</label><input type="text" id="k_d" placeholder="0">
+        <label>HC</label><input type="text" id="k_hc" placeholder="0">
+        <label>L</label><input type="text" id="k_l" placeholder="0">
+        <label>N</label><input type="text" id="k_n" placeholder="0">
+        <label>P</label><input type="text" id="k_p" placeholder="0">
+        <label>R</label><input type="text" id="k_r" placeholder="0">
+      </div>
+      <div>
+        <div class="cat-section diam">Diamond</div>
+        <label>N</label><input type="text" id="d_n" placeholder="0">
+        <label>B</label><input type="text" id="d_b" placeholder="0">
+        <label>HC</label><input type="text" id="d_hc" placeholder="0">
+        <label>P</label><input type="text" id="d_p" placeholder="0">
+        <label>D</label><input type="text" id="d_d" placeholder="0">
+        <label>L</label><input type="text" id="d_l" placeholder="0">
+        <label>R</label><input type="text" id="d_r" placeholder="0">
+        <label>K</label><input type="text" id="d_k" placeholder="0">
+        <label>NP</label><input type="text" id="d_np" placeholder="0">
+        <div class="cat-section prec">Precious</div>
+        <label>B</label><input type="text" id="pr_b" placeholder="0">
+        <label>N</label><input type="text" id="pr_n" placeholder="0">
+        <label>HC</label><input type="text" id="pr_hc" placeholder="0">
+        <label>L</label><input type="text" id="pr_l" placeholder="0">
+        <label>D</label><input type="text" id="pr_d" placeholder="0">
+        <label>R</label><input type="text" id="pr_r" placeholder="0">
+        <div class="cat-section dtls">Order Details</div>
+        <label>Due Date</label><input type="date" id="mDue">
+        <label>Salesman</label><input type="text" id="mSalesman" placeholder="e.g. MYL">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveModal()">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOLD CONFIRMATION -->
+<div id="soldSheet" class="confirm-sheet">
+  <div class="confirm-inner" style="background:#fff;border-top:3px solid #2ecc2e;">
+    <div style="font-family:'Cinzel',serif;font-size:1rem;color:#1a6e1a;font-weight:700;margin-bottom:8px;">✔ Mark as SOLD?</div>
+    <div style="color:#333;font-size:0.9rem;margin-bottom:20px;">Remove <strong id="soldName"></strong> from the list?<br><span style="font-size:0.78rem;color:#888;">This will permanently delete the order.</span></div>
+    <div style="display:flex;gap:12px;">
+      <button onclick="soldNo()" style="flex:1;padding:12px;border-radius:8px;border:1.5px solid #ccc;background:#f5f5f5;color:#555;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;cursor:pointer;">Cancel</button>
+      <button onclick="soldYes()" style="flex:1;padding:12px;border-radius:8px;border:none;background:linear-gradient(135deg,#1a6e1a,#2ecc2e);color:#fff;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(46,204,46,0.35);">✔ YES, SOLD</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRMATION -->
+<div id="deleteSheet" class="confirm-sheet">
+  <div class="confirm-inner" style="background:#fff;border-top:3px solid #c0392b;">
+    <div style="font-family:'Cinzel',serif;font-size:1rem;color:#c0392b;font-weight:700;margin-bottom:8px;">🗑 Delete Order?</div>
+    <div style="color:#333;font-size:0.9rem;margin-bottom:20px;">Permanently delete <strong id="deleteName"></strong>?<br><span style="font-size:0.78rem;color:#888;">This cannot be undone.</span></div>
+    <div style="display:flex;gap:12px;">
+      <button onclick="deleteNo()" style="flex:1;padding:12px;border-radius:8px;border:1.5px solid #ccc;background:#f5f5f5;color:#555;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;cursor:pointer;">Cancel</button>
+      <button onclick="deleteYes()" style="flex:1;padding:12px;border-radius:8px;border:none;background:linear-gradient(135deg,#8b0000,#c0392b);color:#fff;font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(192,57,43,0.35);">🗑 DELETE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══ CLOCK ══ */
+function drawClock(){
+  const cv=document.getElementById('analogClock'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,r=W/2-3;
+  const now=new Date(),sec=now.getSeconds(),min=now.getMinutes(),hr=now.getHours()%12;
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(cx-r*.2,cy-r*.2,2,cx,cy,r);
+  g.addColorStop(0,'#fffef8');g.addColorStop(1,'#f5edd8');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#c9940f';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r-3.5,0,Math.PI*2);ctx.strokeStyle='#e8d080';ctx.lineWidth=0.8;ctx.stroke();
+  for(let i=0;i<12;i++){
+    const a=(i/12)*Math.PI*2-Math.PI/2,m=i%3===0;
+    ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(r-4),cy+Math.sin(a)*(r-4));
+    ctx.lineTo(cx+Math.cos(a)*(r-(m?11:7)),cy+Math.sin(a)*(r-(m?11:7)));
+    ctx.strokeStyle=m?'#8a6508':'#c9b870';ctx.lineWidth=m?2:1;ctx.stroke();
+  }
+  [[((hr+min/60)/12)*Math.PI*2-Math.PI/2,r*.5,'#3a2e08',3],
+   [((min+sec/60)/60)*Math.PI*2-Math.PI/2,r*.72,'#5a4a18',2]].forEach(([a,l,c,w])=>{
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);
+    ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();
+  });
+  const sA=(sec/60)*Math.PI*2-Math.PI/2;
+  ctx.beginPath();ctx.moveTo(cx-Math.cos(sA)*r*.14,cy-Math.sin(sA)*r*.14);
+  ctx.lineTo(cx+Math.cos(sA)*r*.84,cy+Math.sin(sA)*r*.84);
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=1.3;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,3.5,0,Math.PI*2);ctx.fillStyle='#b8860b';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,1.5,0,Math.PI*2);ctx.fillStyle='#f5e080';ctx.fill();
+}
+const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const MONTHS_SHORT=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const MONTHS_LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function updateDigital(){
+  const n=new Date();
+  document.getElementById('digitalTime').textContent=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('digitalSec').textContent=`:${String(n.getSeconds()).padStart(2,'0')}`;
+  document.getElementById('digitalDate').textContent=`${String(n.getDate()).padStart(2,'0')} ${MONTHS_SHORT[n.getMonth()]} ${n.getFullYear()}`;
+  document.getElementById('digitalDay').textContent=DAYS[n.getDay()];
+}
+function tick(){drawClock();updateDigital();}
+tick();setInterval(tick,1000);
+
+/* ══ DATA ══ */
+const FIELDS=[
+  'g_n','g_b','g_p','g_hc','g_r','g_c','g_l','g_d','g_k','g_np','g_mc',
+  'd_n','d_b','d_hc','d_p','d_d','d_l','d_r','d_k','d_np',
+  'k_b','k_c','k_d','k_hc','k_l','k_n','k_p','k_r',
+  'pr_b','pr_n','pr_hc','pr_l','pr_d','pr_r'
+];
+const NON_MC_FIELDS=FIELDS.filter(f=>f!=='g_mc');
+const GOLD_LABELS=['N','B','P','HC','R','C','L','D','K','NP','MC(GM)'];
+const GOLD_ITEMS=['Neckles','Bangle','Padasaram','Handchain','Ring','Chain','Locket','Drops','Kaikanji','Nosepin','Machine Chain'];
+const DIAM_LABELS=['N','B','HC','P','D','L','R','K','NP'];
+const DIAM_ITEMS=['Neckles','Bangle','Handchain','Padasaram','Drops','Locket','Ring','Kaikanji','Nosepin'];
+const K18_LABELS=['B','C','D','HC','L','N','P','R'];
+const K18_ITEMS=['Bangle','Chain','Drops','Handchain','Locket','Neckles','Padasaram','Ring'];
+const PREC_LABELS=['B','N','HC','L','D','R'];
+const PREC_ITEMS=['Bangle','Neckles','Handchain','Locket','Drops','Ring'];
+
+/* Modal field order for Enter navigation */
+const MODAL_IDS=[
+  'mDetails',
+  'g_n','g_b','g_p','g_hc','g_r','g_c','g_l','g_d','g_k','g_np','g_mc',
+  'k_b','k_c','k_d','k_hc','k_l','k_n','k_p','k_r',
+  'd_n','d_b','d_hc','d_p','d_d','d_l','d_r','d_k','d_np',
+  'pr_b','pr_n','pr_hc','pr_l','pr_d','pr_r',
+  'mDue','mSalesman'
+];
+
+/* ★ LOAD orders and ensure all IDs are integers ★ */
+function loadOrders(){
+  const raw=JSON.parse(localStorage.getItem('marriage_orders')||'null');
+  if(!raw) return null;
+  return raw.map(o=>({...o, id:parseInt(o.id)}));
+}
+
+let orders=loadOrders()||[
+  {id:1,details:'RAHMATHULLA                  VALAMBOOR',g_n:1,g_b:2,g_p:1,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:1,d_p:0,d_d:0,d_l:0,d_r:1,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:''},
+  {id:2,details:'',g_n:0,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:0,d_p:0,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:''},
+  {id:3,details:'BABU\nMULLIAKURSHI',g_n:1,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:1,g_l:1,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:1,d_p:0,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:'SML ALI MBR'},
+  {id:4,details:'',g_n:0,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:0,d_p:0,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:''},
+  {id:5,details:'SOUKATH ALI                    EDATHANATTUKARA',g_n:0,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:2,d_b:0,d_hc:0,d_p:1,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'2026-04-18',salesman:'MYL'},
+  {id:6,details:'',g_n:0,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:0,d_p:0,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:'NSD HAS FYS'},
+  {id:7,details:'',g_n:0,g_b:0,g_p:0,g_hc:0,g_r:0,g_c:0,g_l:0,g_d:0,g_k:0,g_np:0,g_mc:0,d_n:0,d_b:0,d_hc:0,d_p:0,d_d:0,d_l:0,d_r:0,d_k:0,d_np:0,k_b:0,k_c:0,k_d:0,k_hc:0,k_l:0,k_n:0,k_p:0,k_r:0,pr_b:0,pr_n:0,pr_hc:0,pr_l:0,pr_d:0,pr_r:0,due:'',salesman:''},
+];
+let nextId=Math.max(0,...orders.map(o=>o.id))+1;
+let editingId=null;
+
+/* ★ SAVE — always store IDs as integers ★ */
+function save(){
+  localStorage.setItem('marriage_orders',JSON.stringify(orders));
+}
+
+/* ★ findOrder — robust ID lookup, both int and string safe ★ */
+function findOrder(id){
+  const numId=Number(id);
+  return orders.find(o=>Number(o.id)===numId)||null;
+}
+
+function getTotal(o){
+  return NON_MC_FIELDS.reduce((s,f)=>s+(parseInt(o[f])||0),0)+((parseFloat(o.g_mc)||0)>0?1:0);
+}
+
+/* ══ NOTIFICATIONS ══ */
+const dismissedNotifs=new Set();
+
+function buildOrderDetailLines(o){
+  const cats=[
+    {label:'Gold 916',fields:[['N(Neckles)',o.g_n],['B(Bangle)',o.g_b],['P(Padasaram)',o.g_p],['HC',o.g_hc],['R(Ring)',o.g_r],['C(Chain)',o.g_c],['L(Locket)',o.g_l],['D(Drops)',o.g_d],['K',o.g_k],['NP',o.g_np],['MC',o.g_mc]]},
+    {label:'Diamond',fields:[['N',o.d_n],['B',o.d_b],['HC',o.d_hc],['P',o.d_p],['D',o.d_d],['L',o.d_l],['R',o.d_r],['K',o.d_k],['NP',o.d_np]]},
+    {label:'18K',fields:[['B',o.k_b],['C',o.k_c],['D',o.k_d],['HC',o.k_hc],['L',o.k_l],['N',o.k_n],['P',o.k_p],['R',o.k_r]]},
+    {label:'Precious',fields:[['B',o.pr_b],['N',o.pr_n],['HC',o.pr_hc],['L',o.pr_l],['D',o.pr_d],['R',o.pr_r]]},
+  ];
+  let html='';
+  cats.forEach(cat=>{
+    const active=cat.fields.filter(([,v])=>(parseFloat(v)||0)>0);
+    if(!active.length) return;
+    html+=`<div style="margin-top:5px;font-size:0.7rem;font-weight:700;color:#8a6508;">${cat.label}</div>`;
+    html+=`<div style="font-size:0.75rem;color:#3a2a00;line-height:1.7;">`;
+    active.forEach(([lbl,v])=>{
+      html+=`<span style="display:inline-block;background:#fdf3d0;border:1px solid #c9b870;border-radius:4px;padding:1px 6px;margin:1px 2px 1px 0;font-weight:700;">${lbl}:${v}</span>`;
+    });
+    html+=`</div>`;
+  });
+  return html||'<div style="font-size:0.74rem;color:#aaa;font-style:italic;">No items recorded</div>';
+}
+
+function renderNotifications(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const dueToday=orders.filter(o=>{
+    if(!o.due)return false;
+    const d=new Date(o.due);d.setHours(0,0,0,0);
+    return d.getTime()===today.getTime();
+  });
+  const popup=document.getElementById('notifPopup');
+  Array.from(popup.children).forEach(card=>{
+    if(!dueToday.find(o=>Number(o.id)===Number(card.dataset.orderId)))card.remove();
+  });
+  dueToday.forEach(o=>{
+    if(dismissedNotifs.has(Number(o.id)))return;
+    if(popup.querySelector(`[data-order-id="${o.id}"]`))return;
+    const sn=(o.salesman||'').trim()||'Unknown';
+    const dStr=new Date(o.due).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+    const dName=(o.details||'').replace(/\n/g,' ').trim()||'(No name)';
+    const lines=buildOrderDetailLines(o);
+    const card=document.createElement('div');
+    card.className='notif-card';
+    card.dataset.orderId=String(o.id);
+    card.innerHTML=`
+      <div class="notif-card-header">
+        <div class="notif-card-left"><div class="siren-dot"></div><div class="notif-card-title">⚠ Due Date Alert</div></div>
+        <button class="notif-close-btn" id="nclose_${o.id}">✕</button>
+      </div>
+      <div class="notif-card-body">
+        <div class="notif-salesman">🚨 ${sn}</div>
+        <div class="notif-msg">ശ്രദ്ധിക്കുക Due Date ആയിട്ടുണ്ട്.<br>ഓർഡറുകളും റിപ്പൈറുകളും ഒക്കെ റെഡി അല്ലേ.</div>
+        <div style="margin:8px 0 4px;padding:8px;background:#fffdf5;border:1px solid #e0d4b0;border-radius:7px;">
+          <div style="font-size:0.8rem;font-weight:800;color:#1e1a10;margin-bottom:5px;">📋 ${dName}</div>
+          ${lines}
+        </div>
+        <div class="notif-due-date">📅 Due: ${dStr}</div>
+      </div>`;
+    card.querySelector(`#nclose_${o.id}`).addEventListener('click',()=>dismissNotif(Number(o.id)));
+    popup.appendChild(card);
+  });
+}
+
+function dismissNotif(id){
+  const popup=document.getElementById('notifPopup');
+  const card=popup.querySelector(`[data-order-id="${id}"]`);
+  if(card){dismissedNotifs.add(id);card.classList.add('closing');setTimeout(()=>card.remove(),350);}
+}
+
+/* ══ STATS ══ */
+function renderStats(){
+  const t={};
+  FIELDS.forEach(f=>{t[f]=f==='g_mc'?orders.reduce((s,o)=>s+(parseFloat(o[f])||0),0):orders.reduce((s,o)=>s+(parseInt(o[f])||0),0);});
+  const grandTotal=orders.reduce((s,o)=>s+getTotal(o),0);
+  const goldNonMC=['g_n','g_b','g_p','g_hc','g_r','g_c','g_l','g_d','g_k','g_np'].reduce((s,f)=>s+(t[f]||0),0);
+  const goldMCCount=orders.filter(o=>(parseFloat(o.g_mc)||0)>0).length;
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat-card" style="border-color:#c9b870"><div class="val" style="color:var(--gold-dark)">${goldNonMC+goldMCCount}</div><div class="lbl">Gold 916</div></div>
+    <div class="stat-card" style="border-color:#90c8e8"><div class="val" style="color:var(--diamond-txt)">${FIELDS.slice(11,20).reduce((s,f)=>s+(t[f]||0),0)}</div><div class="lbl">Diamond</div></div>
+    <div class="stat-card" style="border-color:#90c890"><div class="val" style="color:var(--green-txt)">${FIELDS.slice(20,28).reduce((s,f)=>s+(t[f]||0),0)}</div><div class="lbl">18K</div></div>
+    <div class="stat-card" style="border-color:#e8a0c8"><div class="val" style="color:var(--pink-txt)">${FIELDS.slice(28).reduce((s,f)=>s+(t[f]||0),0)}</div><div class="lbl">Precious</div></div>
+    <div class="stat-card" style="border-color:var(--gold-mid);background:var(--gold-pale)"><div class="val" style="color:var(--gold-dark)">${grandTotal}</div><div class="lbl">Grand Total</div></div>
+    <div class="total-orders-badge">
+      <div style="font-size:1.3rem;">📋</div>
+      <div style="display:flex;flex-direction:column;gap:1px;">
+        <div class="tob-num">${orders.length}</div>
+        <div class="tob-label">Total Orders</div>
+      </div>
+    </div>`;
+}
+
+/* ══ TABLE ══ */
+function renderTable(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const filtered=orders.filter(o=>!q||(o.details||'').toLowerCase().includes(q)||(o.salesman||'').toLowerCase().includes(q));
+  document.getElementById('rowCount').textContent=`Showing ${filtered.length} of ${orders.length} orders`;
+  const tbody=document.getElementById('tableBody');
+  tbody.innerHTML=filtered.map((o,i)=>{
+    const total=getTotal(o);
+    const dueStr=o.due?new Date(o.due).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}):'';
+    /* ★ use String(o.id) as data-id so it's always consistent ★ */
+    const nc=(f)=>{const v=parseInt(o[f])||0;return`<td class="num-cell${v?'':' zero'}" data-id="${o.id}" data-f="${f}" ondblclick="startEdit(this)">${v||''}</td>`;};
+    const mcVal=parseFloat(o.g_mc)||0;
+    const mcCell=`<td class="mc-cell${mcVal?'':' zero'}" data-id="${o.id}" data-f="g_mc" ondblclick="startEdit(this)">${mcVal||''}</td>`;
+    return`<tr class="${i%2===0?'even':''}">
+      <td class="name-cell" data-id="${o.id}" data-f="details" ondblclick="startEdit(this)">${(o.details||'').replace(/\n/g,'<br>')}</td>
+      ${FIELDS.slice(0,10).map(f=>nc(f)).join('')}${mcCell}${FIELDS.slice(11).map(f=>nc(f)).join('')}
+      <td class="due-cell" data-id="${o.id}" data-f="due" ondblclick="startEdit(this)">${dueStr}</td>
+      <td class="total-cell">${total||''}</td>
+      <td class="salesman-cell" data-id="${o.id}" data-f="salesman" ondblclick="startEdit(this)">${o.salesman||''}</td>
+      <td style="text-align:center;padding:4px 6px;">
+        <span style="cursor:pointer;color:var(--gold-dark);font-size:0.9rem;" ondblclick="openEditModal(${o.id})" onclick="openEditModal(${o.id})" title="Edit">✎</span>
+        <span style="cursor:pointer;color:var(--red);margin-left:4px;font-size:0.9rem;" onclick="doDelete(${o.id})" title="Delete">✕</span>
+        <br>
+        <button class="btn-sold" onclick="doSold(${o.id})">✔ SOLD</button>
+      </td></tr>`;
+  }).join('');
+  renderSummary();renderStats();renderNotifications();
+}
+
+/* ══ INLINE EDIT ══ */
+function startEdit(td){
+  const rawId=td.dataset.id;
+  const f=td.dataset.f;
+  /* ★ find order using Number() to handle both string and int IDs ★ */
+  const o=findOrder(rawId);
+  if(!o)return;
+  const cur=o[f]||'';
+  let inp;
+  if(f==='due'){
+    td.innerHTML=`<input type="date" value="${o.due||''}">`;
+  } else if(f==='details'||f==='salesman'){
+    td.innerHTML=`<input type="text" value="${(cur+'').replace(/\n/g,' ')}" style="width:140px">`;
+  } else if(f==='g_mc'){
+    td.innerHTML=`<input type="text" value="${parseFloat(cur)||''}" placeholder="e.g. 2.5">`;
+  } else {
+    td.innerHTML=`<input type="text" value="${parseInt(cur)||0}">`;
+  }
+  inp=td.querySelector('input');
+  inp.focus();inp.select();
+  inp.addEventListener('blur',()=>commitEdit(inp,rawId,f,td,false));
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commitEdit(inp,rawId,f,td,true);}
+    if(e.key==='Escape'){renderTable();}
+    /* Arrow keys scroll the table when in edit mode */
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){/* let default caret move */}
+  });
+}
+
+function commitEdit(inp,rawId,f,td,moveNext){
+  const o=findOrder(rawId);
+  if(!o){renderTable();return;}
+  /* Save value */
+  if(f==='details'||f==='salesman'||f==='due') o[f]=inp.value;
+  else if(f==='g_mc') o[f]=parseFloat(inp.value)||0;
+  else o[f]=parseInt(inp.value)||0;
+  save();
+  if(moveNext){
+    /* Move to next editable td in this row */
+    const row=td.closest('tr');
+    if(row){
+      const allTds=Array.from(row.querySelectorAll('td[data-f]'));
+      const idx=allTds.indexOf(td);
+      renderTable();
+      if(idx>=0&&idx<allTds.length-1){
+        setTimeout(()=>{
+          const newTd=document.querySelector(`td[data-id="${rawId}"][data-f="${f}"]`);
+          if(!newTd)return;
+          const newRow=newTd.closest('tr');
+          if(!newRow)return;
+          const newAll=Array.from(newRow.querySelectorAll('td[data-f]'));
+          const next=newAll[idx+1];
+          if(next)startEdit(next);
+        },10);
+      }
+    }
+  } else {
+    renderTable();
+  }
+}
+
+/* ══ SUMMARY ══ */
+function renderSummary(){
+  const mcSum=orders.reduce((s,o)=>s+(parseFloat(o.g_mc)||0),0);
+  const cats=[
+    {title:'GOLD 916',cls:'cat-gold916',color:'var(--gold-dark)',fields:FIELDS.slice(0,11),labels:GOLD_ITEMS,sl:GOLD_LABELS},
+    {title:'DIAMOND', cls:'cat-diamond', color:'var(--diamond-txt)',fields:FIELDS.slice(11,20),labels:DIAM_ITEMS,sl:DIAM_LABELS},
+    {title:'18K',     cls:'cat-18k',     color:'var(--green-txt)',  fields:FIELDS.slice(20,28),labels:K18_ITEMS, sl:K18_LABELS},
+    {title:'PRECIOUS',cls:'cat-precious',color:'var(--pink-txt)',   fields:FIELDS.slice(28),   labels:PREC_ITEMS,sl:PREC_LABELS},
+  ];
+  document.getElementById('summaryGrid').innerHTML=cats.map(cat=>{
+    const rows=cat.fields.map((f,i)=>{
+      const tot=f==='g_mc'?mcSum.toFixed(2).replace(/\.00$/,''):orders.reduce((s,o)=>s+(parseInt(o[f])||0),0);
+      const lbl=f==='g_mc'?`${cat.labels[i]} <span style="font-size:0.65rem;color:#888">(grams)</span>`:cat.labels[i];
+      return`<div class="summary-row"><span class="summary-item">${lbl} (${cat.sl[i]})</span><span class="summary-count" style="color:${cat.color}">${tot}</span></div>`;
+    }).join('');
+    return`<div class="summary-cat"><div class="summary-cat-title ${cat.cls}">${cat.title}</div><div class="summary-cat-rows">${rows}</div></div>`;
+  }).join('');
+}
+
+/* ══ SOLD & DELETE (custom sheets) ══ */
+let _pendingId=null;
+
+function doSold(id){
+  _pendingId=Number(id);
+  const o=findOrder(id);
+  const name=(o&&o.details||'').replace(/\n/g,' ').trim().substring(0,35)||'(no name)';
+  document.getElementById('soldName').textContent=name;
+  document.getElementById('soldSheet').style.display='flex';
+}
+function soldYes(){
+  document.getElementById('soldSheet').style.display='none';
+  if(_pendingId===null)return;
+  orders=orders.filter(o=>Number(o.id)!==_pendingId);
+  _pendingId=null;
+  save();renderTable();
+}
+function soldNo(){
+  document.getElementById('soldSheet').style.display='none';
+  _pendingId=null;
+}
+
+function doDelete(id){
+  _pendingId=Number(id);
+  const o=findOrder(id);
+  const name=(o&&o.details||'').replace(/\n/g,' ').trim().substring(0,35)||'(no name)';
+  document.getElementById('deleteName').textContent=name;
+  document.getElementById('deleteSheet').style.display='flex';
+}
+function deleteYes(){
+  document.getElementById('deleteSheet').style.display='none';
+  if(_pendingId===null)return;
+  orders=orders.filter(o=>Number(o.id)!==_pendingId);
+  _pendingId=null;
+  save();renderTable();
+}
+function deleteNo(){
+  document.getElementById('deleteSheet').style.display='none';
+  _pendingId=null;
+}
+
+/* ══ MODAL ══ */
+function handleOverlayClick(e){if(e.target===e.currentTarget)closeModal();}
+
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='＋ ADD NEW ORDER';
+  document.getElementById('mDetails').value='';
+  document.getElementById('mDue').value='';
+  document.getElementById('mSalesman').value='';
+  FIELDS.forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(()=>document.getElementById('mDetails').focus(),80);
+}
+
+function openEditModal(id){
+  const numId=Number(id);
+  const o=findOrder(numId);
+  if(!o)return;
+  editingId=numId;
+  document.getElementById('modalTitle').textContent='✎ EDIT ORDER';
+  document.getElementById('mDetails').value=(o.details||'').replace(/\n/g,' ');
+  document.getElementById('mDue').value=o.due||'';
+  document.getElementById('mSalesman').value=o.salesman||'';
+  FIELDS.forEach(f=>{
+    const el=document.getElementById(f);
+    if(el)el.value=f==='g_mc'?(parseFloat(o[f])||''):(o[f]||'');
+  });
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(()=>document.getElementById('mDetails').focus(),80);
+}
+
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');}
+
+function saveModal(){
+  const details=document.getElementById('mDetails').value;
+  const due=document.getElementById('mDue').value;
+  const salesman=document.getElementById('mSalesman').value;
+  const vals={};
+  FIELDS.forEach(f=>{
+    const el=document.getElementById(f);
+    vals[f]=f==='g_mc'?(parseFloat(el&&el.value)||0):(parseInt(el&&el.value)||0);
+  });
+  if(editingId!==null){
+    /* ★ find by Number to be safe ★ */
+    const idx=orders.findIndex(o=>Number(o.id)===Number(editingId));
+    if(idx>=0)orders[idx]={...orders[idx],details,due,salesman,...vals};
+  } else {
+    orders.push({id:nextId,details,due,salesman,...vals});
+    nextId++;
+  }
+  save();closeModal();renderTable();
+}
+
+/* ══ KEYBOARD SCROLL ══ */
+/* Arrow keys scroll the table wrap when focus is on it or its children */
+document.addEventListener('keydown',function(e){
+  const modal=document.getElementById('modalOverlay');
+  const modalOpen=modal.classList.contains('active');
+  const tw=document.getElementById('tableWrap');
+  const target=document.activeElement;
+  /* If typing in an input/date inside modal, let the modal scroll */
+  if(modalOpen){
+    const box=document.getElementById('modalBox');
+    if(e.key==='ArrowDown'){e.preventDefault();box.scrollTop+=60;}
+    else if(e.key==='ArrowUp'){e.preventDefault();box.scrollTop-=60;}
+    return;
+  }
+  /* If typing in an inline edit input, don't steal arrows */
+  if(target&&target.tagName==='INPUT')return;
+  /* Table scroll */
+  if(e.key==='ArrowDown'){e.preventDefault();tw.scrollTop+=60;}
+  else if(e.key==='ArrowUp'){e.preventDefault();tw.scrollTop-=60;}
+  else if(e.key==='ArrowRight'){e.preventDefault();tw.scrollLeft+=80;}
+  else if(e.key==='ArrowLeft'){e.preventDefault();tw.scrollLeft-=80;}
+});
+
+/* ══ MODAL ENTER NAVIGATION ══ */
+function setupEnterNav(){
+  MODAL_IDS.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const nxt=document.getElementById(MODAL_IDS[i+1]);
+        if(nxt)nxt.focus();
+        else saveModal();
+      }
+    });
+  });
+}
+
+function clearSearch(){document.getElementById('searchInput').value='';renderTable();}
+function printPage(){window.print();}
+
+setupEnterNav();
+renderTable();
+setInterval(renderNotifications,60000);
+</script>
+</body>
+</html>
